@@ -6,20 +6,25 @@ const ENDPOINTS = [
   'https://overpass.kumi.systems/api/interpreter',
   'https://overpass.private.coffee/api/interpreter'
 ];
-const CACHE_KEY = 'fussball-bb-v1';
+const CACHE_KEY = 'fussball-bb-v2';
 const CACHE_MAX_AGE = 7 * 24 * 3600 * 1000;
 const CLUB_RADIUS_M = 250;
 
-const QUERY = `[out:json][timeout:240];
+const DISTRICTS_QUERY = `[out:json][timeout:60];
 area["ISO3166-2"="DE-BB"]->.bb;
+rel(area.bb)["boundary"="administrative"]["admin_level"="6"];
+out tags;`;
+
+function chunkQuery(areaId) {
+  return `[out:json][timeout:120];
+area(${3600000000 + areaId})->.a;
 (
-  nwr["leisure"="pitch"]["sport"~"(^|;)(soccer|football)(;|$)"](area.bb);
-  nwr["leisure"="stadium"]["sport"~"(^|;)(soccer|football)(;|$)"](area.bb);
-  nwr["leisure"="sports_centre"]["sport"~"(^|;)(soccer|football)(;|$)"](area.bb);
-  nwr["club"="sport"]["sport"~"(^|;)(soccer|football)(;|$)"](area.bb);
-  nwr["amenity"="clubhouse"]["sport"~"(^|;)(soccer|football)(;|$)"](area.bb);
+  nwr["leisure"~"^(pitch|stadium|sports_centre)$"]["sport"~"(^|;)(soccer|football)(;|$)"](area.a);
+  nwr["club"="sport"]["sport"~"(^|;)(soccer|football)(;|$)"](area.a);
+  nwr["amenity"="clubhouse"]["sport"~"(^|;)(soccer|football)(;|$)"](area.a);
 );
 out center tags bb;`;
+}
 
 /* ---------- Datenverarbeitung (rein, testbar) ---------- */
 
@@ -120,23 +125,43 @@ function processElements(elements) {
 
 /* ---------- Laden ---------- */
 
-async function fetchOverpass() {
+async function overpass(query, label) {
   let lastErr;
-  for (const url of ENDPOINTS) {
-    try {
-      setStatus(`Lade Daten von ${new URL(url).host} … (kann bis zu 1–2 Minuten dauern)`);
-      const r = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'data=' + encodeURIComponent(QUERY)
-      });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json();
-      if (!j.elements) throw new Error('Unerwartete Antwort');
-      return j;
-    } catch (e) { lastErr = e; }
+  for (let round = 0; round < 2; round++) {
+    for (const url of ENDPOINTS) {
+      try {
+        setStatus(`${label} (${new URL(url).host})`);
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'data=' + encodeURIComponent(query)
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        if (!j.elements) throw new Error('Unerwartete Antwort');
+        // Overpass liefert bei Timeout/Speichermangel HTTP 200 mit "remark" und evtl. unvollständigen Daten
+        if (j.remark && /error|timed out|out of memory/i.test(j.remark)) throw new Error(j.remark);
+        return j;
+      } catch (e) { lastErr = e; }
+    }
+    await new Promise(res => setTimeout(res, 3000));
   }
   throw lastErr || new Error('Overpass nicht erreichbar');
+}
+
+/** Lädt Brandenburg landkreisweise; liefert alle Elemente (ohne Duplikate). */
+async function fetchAll(onProgress) {
+  const d = await overpass(DISTRICTS_QUERY, 'Ermittle Landkreise …');
+  const ds = d.elements.filter(e => e.type === 'relation')
+    .map(e => ({ id: e.id, name: e.tags && e.tags.name || String(e.id) }));
+  if (ds.length < 10) throw new Error('Landkreise nicht vollständig geladen (' + ds.length + ')');
+  const seen = new Map();
+  for (let i = 0; i < ds.length; i++) {
+    const j = await overpass(chunkQuery(ds[i].id), `Lade ${ds[i].name} (${i + 1}/${ds.length}) …`);
+    for (const el of j.elements) seen.set(el.type + '/' + el.id, el);
+    if (onProgress) onProgress(i + 1, ds.length, seen.size);
+  }
+  return Array.from(seen.values());
 }
 
 function readCache() {
@@ -255,8 +280,11 @@ if (typeof document !== 'undefined' && document.getElementById('map')) {
       setStatus(`Aus Cache geladen (Stand ${new Date(c.t).toLocaleDateString('de-DE')}).`);
     } else {
       try {
-        const data = await fetchOverpass();
-        places = processElements(data.elements);
+        const els = await fetchAll((i, n, total) => {
+          setStatus(`Landkreis ${i}/${n} geladen · ${total} Objekte bisher …`);
+        });
+        places = processElements(els);
+        if (places.length < 500) throw new Error('Nur ' + places.length + ' Plätze gefunden – Ergebnis wirkt unvollständig, nicht gespeichert');
         writeCache(places);
         setStatus(`Frisch geladen: ${new Date().toLocaleString('de-DE')} · © OpenStreetMap-Mitwirkende`);
       } catch (e) {
