@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fußballplätze Brandenburg</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="lib/MarkerCluster.Default.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="panel">
+  <header>
+    <h1>⚽ Fußballplätze Brandenburg</h1>
+    <p class="sub">Daten: OpenStreetMap (Overpass API)</p>
+  </header>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="Suche: Verein, Platz, Ort …" autocomplete="off">
+    <div class="row">
+      <label><input type="checkbox" id="onlyClub"> nur mit Verein</label>
+      <select id="surface">
+        <option value="">Alle Beläge</option>
+        <option value="grass">Rasen</option>
+        <option value="artificial">Kunstrasen</option>
+        <option value="hard">Asche / Hartplatz</option>
+        <option value="other">Sonstige / unbekannt</option>
+      </select>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="inView"> nur Kartenausschnitt</label>
+      <span id="count" class="count"></span>
+    </div>
+  </div>
+
+  <div id="status" role="status"></div>
+  <ul id="list"></ul>
+
+  <footer>
+    <button id="btnCsv">CSV</button>
+    <button id="btnGeo">GeoJSON</button>
+    <button id="btnReload" title="Daten neu von OSM laden">⟳ Neu laden</button>
+  </footer>
+</aside>
+<main id="map"></main>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/leaflet.markercluster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

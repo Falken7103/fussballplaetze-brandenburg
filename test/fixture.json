@@ -1,0 +1,8 @@
+{"elements":[
+{"type":"way","id":1,"center":{"lat":52.40,"lon":13.06},"tags":{"leisure":"pitch","sport":"soccer","surface":"grass","operator":"TESTVEREIN A","name":"Testplatz 1","addr:city":"Teststadt"}},
+{"type":"way","id":2,"center":{"lat":52.4003,"lon":13.0604},"tags":{"leisure":"pitch","sport":"soccer","surface":"artificial"}},
+{"type":"node","id":3,"lat":52.4005,"lon":13.0606,"tags":{"club":"sport","sport":"soccer","name":"TESTVEREIN B"}},
+{"type":"way","id":4,"center":{"lat":51.76,"lon":14.33},"bounds":{"minlat":51.75,"minlon":14.32,"maxlat":51.77,"maxlon":14.34},"tags":{"leisure":"sports_centre","sport":"soccer","operator":"TESTVEREIN C"}},
+{"type":"way","id":5,"center":{"lat":51.761,"lon":14.331},"tags":{"leisure":"pitch","sport":"soccer","surface":"ash"}},
+{"type":"way","id":6,"center":{"lat":53.0,"lon":12.5},"tags":{"leisure":"pitch","sport":"soccer;basketball"}}
+]}

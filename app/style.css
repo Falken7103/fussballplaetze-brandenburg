@@ -1,0 +1,35 @@
+:root{--green:#1f7a3a;--green-d:#14562a;--bg:#f6f8f6;--ink:#1c2420;--mut:#5b6a62;--line:#d9e1db}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font:15px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+body{display:flex}
+#panel{width:380px;max-width:42vw;min-width:300px;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);z-index:1000}
+#map{flex:1}
+header{background:var(--green);color:#fff;padding:12px 14px}
+h1{font-size:18px;margin:0}
+.sub{margin:2px 0 0;font-size:12px;opacity:.85}
+.controls{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+input[type=search],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px}
+.row select{width:auto}
+.count{color:var(--mut);font-variant-numeric:tabular-nums}
+#status{padding:6px 12px;font-size:13px;color:var(--mut);min-height:28px}
+#status.err{color:#a4161a}
+#list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#list li{padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+#list li:hover{background:#e8f1ea}
+#list .n{font-weight:600}
+#list .c{font-size:13px;color:var(--green-d)}
+#list .c.guess{color:var(--mut);font-style:italic}
+#list .m{font-size:12px;color:var(--mut)}
+footer{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+button{flex:1;padding:8px;border:1px solid var(--green);background:#fff;color:var(--green-d);border-radius:8px;font:inherit;cursor:pointer}
+button:hover{background:var(--green);color:#fff}
+.popup h3{margin:0 0 4px;font-size:15px}
+.popup table{border-collapse:collapse;font-size:13px}
+.popup td{padding:1px 8px 1px 0;vertical-align:top}
+.popup td:first-child{color:var(--mut)}
+.pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.5)}
+.pin.club{background:#1f7a3a}.pin.noclub{background:#e08a00}
+.legend{background:#fff;padding:6px 10px;border-radius:8px;box-shadow:0 1px 5px rgba(0,0,0,.3);font-size:12px;line-height:1.7}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+@media(max-width:700px){body{flex-direction:column-reverse}#panel{width:100%;max-width:none;height:45vh}#map{height:55vh;flex:none}}

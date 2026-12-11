@@ -1,0 +1,10 @@
+const {processElements}=require('../app/app.js');
+const r=processElements(require('./fixture.json').elements);
+const by=Object.fromEntries(r.map(x=>[x.id,x]));
+const eq=(a,b,m)=>{if(a!==b){console.error('FAIL',m,a,b);process.exit(1)}console.log('ok',m)};
+eq(r.length,4,'count (Sportanlage mit Platz ausgeblendet)');
+eq(by['way/1'].club,'TESTVEREIN A','operator tag');
+eq(by['way/2'].club,'TESTVEREIN B','nearest club');eq(by['way/2'].guess,true,'guess flag');
+eq(by['way/5'].club,'TESTVEREIN C','enclosing area');
+eq(by['way/6'].club,null,'no club');
+eq(by['way/4'],undefined,'area hidden');
